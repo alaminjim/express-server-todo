@@ -1,0 +1,20 @@
+import jwt, { JwtPayload } from "jsonwebtoken";
+import { NextFunction, Request, Response } from "express";
+import config from "../config";
+
+const auth = (...roles: string[]) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const token = req.headers.authorization;
+    if (!token) {
+      return res.status(500).json({ message: "user not allowed" });
+    }
+    const decoded = jwt.verify(token, config.jwtSecret as string) as JwtPayload;
+    req.user = decoded;
+    if (roles.length && roles.includes(decoded.role)) {
+      return res.status(500).json({ message: "unAuthorized" });
+    }
+    next();
+  };
+};
+
+export default auth;
